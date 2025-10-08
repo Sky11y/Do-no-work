@@ -6,12 +6,13 @@ DEPFLAGS	= -MMD -MP
 LDFLAGS		= -lsfml-graphics -lsfml-system -lsfml-window
 INCFLAGS	= -I$(INCDIR)
 
-BUILLDDIR	= build/
+BUILDDIR	= build/
 SRCDIR		= src/
 INCDIR		= inc/
+OBJDIR		= obj/
 
 SRC			= $(wildcard $(SRCDIR)*.cpp)
-OBJ			= $(patsubst $(SRCDIR)%.cpp, $(BUILDDIR)%.o, $(SRC))
+OBJ			= $(patsubst $(SRCDIR)%.cpp, $(OBJDIR)%.o, $(SRC))
 DEP			= $(OBJ:.o=.d)
 
 all:		$(NAME)
@@ -19,16 +20,16 @@ all:		$(NAME)
 $(NAME):	$(OBJ)
 			$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
-$(BUILDDIR)%.o: $(SRCDIR)%.cpp | $(BUILDDIR)
+$(OBJDIR)%.o: $(SRCDIR)%.cpp | $(OBJDIR)
 			$(CXX) $(CXXFLAGS) $(DEPFLAGS) $(INCFLAGS) -c $< -o $@
 
-$(BUILDDIR):
+$(OBJDIR):
 			mkdir -p $@
 
 -include $(DEP)
 
 clean:
-			rm -rf $(BUILDDIR)
+			rm -rf $(OBJDIR)
 
 fclean:		clean
 			rm -f $(NAME)
@@ -37,5 +38,8 @@ re:			fclean all
 
 debug:		CXXFLAGS += -g -DDEBUG
 debug:		$(NAME)
+
+run: $(NAME)
+	./$(NAME)
 
 .PHONY:		all clean fclean re debug
