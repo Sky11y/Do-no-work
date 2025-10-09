@@ -12,8 +12,10 @@
 Boss::Boss()
 	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f))
 {
+	sf::Rect rect = sf::Rect(sf::Vector2i(0, 0), sf::Vector2i(409, 353));
+	texture.loadFromFile("boss.png", rect);
 	circle.setRadius(BOSS_SIZE);
-	circle.setFillColor(sf::Color::Green);
+	circle.setTexture(&texture, true);
 	
 	visionCone.setPointCount(3);
 	visionCone.setFillColor(sf::Color::Red);
@@ -130,6 +132,6 @@ void Boss::update(float dt)
 }
 
 void Boss::draw(sf::RenderWindow& win) {
-	win.draw(circle);
 	win.draw(visionCone);
+	win.draw(circle);
 }

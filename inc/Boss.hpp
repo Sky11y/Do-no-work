@@ -27,6 +27,7 @@ private:
 	sf::Vector2f tileToWorldPos(int x, int y) const;
 	bool hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, const Map& map) const;
 
+	sf::Texture	texture;
 	sf::CircleShape circle;
 	float			speed;
 	sf::Vector2f	direction;
