@@ -6,7 +6,7 @@ DEPFLAGS	= -MMD -MP
 LDFLAGS		= -lsfml-graphics -lsfml-system -lsfml-window
 INCFLAGS	= -I$(INCDIR)
 
-BUILLDDIR	= build/
+BUILDDIR	= build/
 SRCDIR		= src/
 INCDIR		= inc/
 
