@@ -30,7 +30,7 @@ private:
 	sf::CircleShape circle;
 	float			speed;
 	sf::Vector2f	direction;
-	sf::VertexArray	dirVector;
+	sf::ConvexShape	visionCone;
 	sf::Vector2f	pos;
 	sf::Vector2f	targetPos;
 	

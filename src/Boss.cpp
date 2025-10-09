@@ -10,18 +10,15 @@
 #define VISION_ANGLE 60.0f
 
 Boss::Boss()
-	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f)), dirVector(sf::Lines, 2)
+	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f))
 {
 	circle.setRadius(BOSS_SIZE);
 	circle.setFillColor(sf::Color::Green);
 	
+	visionCone.setPointCount(3);
+	visionCone.setFillColor(sf::Color::Red);
 	setupPath();
 	
-	sf::Vector2f offset = {pos.x + BOSS_SIZE, pos.y + BOSS_SIZE};
-	dirVector[0].position = offset;
-	dirVector[0].color = sf::Color::Red;
-	dirVector[1].position = dirVector[0].position + direction * 50.f;
-	dirVector[1].color = sf::Color::Red;
 }
 
 void Boss::setupPath() {
@@ -47,13 +44,14 @@ void Boss::setupPath() {
 }
 
 
-bool Boss::canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const {
+bool Boss::canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const
+{
     const sf::Vector2f bossCenter = pos + sf::Vector2f(circle.getRadius(), circle.getRadius());
     const sf::Vector2f toPlayer = playerPos - bossCenter;
     const sf::Vector2f directionToPlayer = Math::normalize(toPlayer);
 
     const float dot = Math::dot(direction, directionToPlayer);
-    const float cosFovHalf = std::cos(VISION_ANGLE * 3.14159f / 180.f);
+    const float cosFovHalf = std::cos(VISION_ANGLE * M_PI / 180.f);
 
     if (dot < cosFovHalf)
         return false;
@@ -61,7 +59,8 @@ bool Boss::canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const {
     return hasLineOfSight(bossCenter, playerPos, map);
 }
 
-bool Boss::hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, const Map& map) const {
+bool Boss::hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, const Map& map) const
+{
     const sf::Vector2f delta = to - from;
     const float totalDistance = Math::length(delta);
     
@@ -81,7 +80,8 @@ bool Boss::hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, cons
 }
 
 
-sf::Vector2f Boss::tileToWorldPos(int x, int y) const {
+sf::Vector2f Boss::tileToWorldPos(int x, int y) const
+{
 	return sf::Vector2f(
 		x * TILE_SIZE + (TILE_SIZE / 2.0f) - circle.getRadius(),
 		y * TILE_SIZE + (TILE_SIZE / 2.0f) - circle.getRadius()
@@ -99,7 +99,8 @@ void Boss::moveToNextWaypoint() {
 	}
 }
 
-void Boss::update(float dt) {
+void Boss::update(float dt)
+{
 	sf::Vector2f movement = direction * speed * dt;
 	pos += movement;
 	
@@ -111,15 +112,24 @@ void Boss::update(float dt) {
         moveToNextWaypoint();
 	}
 	
-	sf::Vector2f offset = {pos.x + circle.getRadius(), pos.y + circle.getRadius()};
-	dirVector[0].position = offset;
-	dirVector[0].color = sf::Color::Red;
-	dirVector[1].position = dirVector[0].position + direction * (circle.getRadius() * 10);
-	dirVector[1].color = sf::Color::Red;
-    circle.setPosition(pos);
+	const float radius = circle.getRadius();
+	static const float deg_to_rad = M_PI / 180.f;
+	const float FovHalf = VISION_ANGLE / 2 * deg_to_rad;
+	float facing_angle = std::atan2(direction.y, direction.x);
+	float left_angle = facing_angle + FovHalf;
+	float right_angle = facing_angle - FovHalf;
+	sf::Vector2f center = {pos.x + radius, pos.y + radius};
+	sf::Vector2f left_point = {std::cos(left_angle), std::sin(left_angle)};
+	sf::Vector2f right_point = {std::cos(right_angle), std::sin(right_angle)};
+
+	visionCone.setPoint(0, center);
+	visionCone.setPoint(1, center + left_point * radius * 10.f);
+	visionCone.setPoint(2, center + right_point * radius * 10.f);
+    
+	circle.setPosition(pos);
 }
 
 void Boss::draw(sf::RenderWindow& win) {
 	win.draw(circle);
-	win.draw(dirVector);
+	win.draw(visionCone);
 }
