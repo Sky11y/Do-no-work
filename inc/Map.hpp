@@ -31,7 +31,7 @@ public:
         }
         return true;
     }
-    
+
     bool canMoveTo(sf::Vector2f position, sf::Vector2f size) const;
     sf::Vector2f getStartPosition() const;
     sf::Vector2f worldToTile(sf::Vector2f worldPos) const;
