@@ -1,33 +1,66 @@
 #include "test.hpp"
 #include <cmath>
+#include <Player.hpp>
 
-#define EPSILON	0.00001f
+#define DEADZONE	0.2f
 
-float	vec_len(sf::Vector2f const &vec)
+static float	vec_len(sf::Vector2f const &vec)
 {
 	return (std::sqrt(vec.x * vec.x + vec.y * vec.y));
+}
+
+sf::Vector2f	get_input()
+{
+	sf::Vector2f	keyboard{};
+	sf::Vector2f	joystick{};
+
+	if (	sf::Keyboard::isKeyPressed(sf::Keyboard::Down)
+		||	sf::Keyboard::isKeyPressed(sf::Keyboard::S))
+		keyboard.y = 1;
+	else if (	sf::Keyboard::isKeyPressed(sf::Keyboard::Up)
+			||	sf::Keyboard::isKeyPressed(sf::Keyboard::W))
+		keyboard.y = -1;
+	else
+		keyboard.y = 0;
+	if (	sf::Keyboard::isKeyPressed(sf::Keyboard::Right)
+		||	sf::Keyboard::isKeyPressed(sf::Keyboard::D))
+		keyboard.x = 1;
+	else if (	sf::Keyboard::isKeyPressed(sf::Keyboard::Left)
+			||	sf::Keyboard::isKeyPressed(sf::Keyboard::A))
+		keyboard.x = -1;
+	else
+		keyboard.x = 0;
+
+	joystick.x = sf::Joystick::getAxisPosition(0, sf::Joystick::Axis::X) * 0.01;
+	joystick.y = sf::Joystick::getAxisPosition(0, sf::Joystick::Axis::Y) * 0.01;
+
+	float joystick_scale = vec_len(joystick);
+	if (joystick_scale < DEADZONE)
+		joystick *= 0.0f;
+	else
+		joystick_scale = (joystick_scale - DEADZONE) / (1 - DEADZONE);
+	if (joystick.x || joystick.y)
+	{
+		joystick *= joystick_scale / vec_len(joystick);	// Normalize
+		return joystick;
+	}
+	return keyboard;
 }
 
 int main()
 {
 	sf::RenderWindow win(sf::VideoMode(1200,1200), "Do No Work");
 
-	sf::RectangleShape rect({50.f, 50.f});
+	Player	p;
+	p.setSize({50.0f, 50.0f});
 
-	float			v_max	= 500;
-	float			v_scale	= 0;		// 0 - 1
-	float			a_max	= 20;
-	float			a_scale = 0;
-	float			drag	= 20;
-	sf::Vector2f	v{};
-	sf::Vector2f	a{};
 	sf::Vector2f	input{};
 
-	sf::Clock	delta;
+	sf::Clock	clock;
 
 	while (win.isOpen())
 	{
-		sf::Time dt = delta.restart();
+		sf::Time dt = clock.restart();
 		sf::Event event;
 		while (win.pollEvent(event))
 		{
@@ -39,43 +72,14 @@ int main()
 			}
 		}
 
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down))
-			input.y = 1;
-		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up))
-			input.y = -1;
-		else
-			input.y = 0;
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
-			input.x = 1;
-		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
-			input.x = -1;
-		else
-			input.x = 0;
+		input = get_input();
 
-		if (input.x || input.y)
-			a = input * a_max;		// Accelerate in the input direction
-		else
-		{
-			a = -v * drag;
-			v_scale = vec_len(v);
-			a_scale = vec_len(a);
-			if (a_scale * dt.asSeconds() > v_scale)
-				a *= (1.0f / a_scale * v_scale * 0.99f / dt.asSeconds());
-		}
+		std::cout << "input: " << input.x << " " << input.y << "\n";
 
-		v += a * dt.asSeconds();	// Change of velocity is time times acceleration
-		v_scale = vec_len(v);
-		if (v_scale > 1)
-			v *= 1.0f / v_scale;
-		if (v_scale < EPSILON)
-			v *= 0.0f;
-
-		std::cout << "v: " << v.x << " " << v.y << "\n";
-		std::cout << "a: " << a.x << " " << a.y << "\n";
-		rect.move(v.x * v_max * dt.asSeconds(), v.y * v_max * dt.asSeconds());
+		p.update(input, dt.asSeconds());
 
 		win.clear();
-		win.draw(rect);
+		win.draw(p);
 		win.display();
 	}
 
