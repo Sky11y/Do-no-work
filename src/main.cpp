@@ -90,7 +90,6 @@ int main()
 	sf::Clock 	BossClock;
 	sf::Clock 	scoreClock;
 	
-	// Setup text with default font
 	sf::Text text;
 	sf::Font font;
 	setupText(text, font);
@@ -114,7 +113,6 @@ int main()
 		std::cout << "input: " << input.x << " " << input.y << "\n";
 		std::cout << "pos: " << p.getPosition().x << " " << p.getPosition().y << "\n";
 
-		// Update player with collision detection
 		p.update(input, dt.asSeconds(), gameMap);
 
 		sf::Vector2f playerCenter = p.getPosition() + sf::Vector2f(PLAYERSIZE / 2.0f, PLAYERSIZE / 2.0f);
@@ -143,6 +141,9 @@ int main()
 		win.draw(text);
 		win.display();
 	}
+
+	std::cout << "Game Over! You survived for " << static_cast<int>(gameClock.getElapsedTime().asSeconds()) << " seconds." << std::endl;
+	std::cout << "Final Score: " << static_cast<int>(scoreClock.getElapsedTime().asSeconds()) << std::endl;
 
 	return (0);
 }
