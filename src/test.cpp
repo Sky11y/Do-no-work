@@ -1,7 +1,9 @@
 #include "test.hpp"
 #include <cmath>
 
-float	vec_scale(sf::Vector2f const &vec)
+#define EPSILON	0.00001f
+
+float	vec_len(sf::Vector2f const &vec)
 {
 	return (std::sqrt(vec.x * vec.x + vec.y * vec.y));
 }
@@ -12,13 +14,20 @@ int main()
 
 	sf::RectangleShape rect({50.f, 50.f});
 
-	float			v_max = 0.1;
-	float			v_scale;
+	float			v_max	= 500;
+	float			v_scale	= 0;		// 0 - 1
+	float			a_max	= 20;
+	float			a_scale = 0;
+	float			drag	= 20;
 	sf::Vector2f	v{};
+	sf::Vector2f	a{};
+	sf::Vector2f	input{};
+
+	sf::Clock	delta;
 
 	while (win.isOpen())
 	{
-
+		sf::Time dt = delta.restart();
 		sf::Event event;
 		while (win.pollEvent(event))
 		{
@@ -31,26 +40,39 @@ int main()
 		}
 
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down))
-			v.y = 1;
+			input.y = 1;
 		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up))
-			v.y = -1;
+			input.y = -1;
 		else
-			v.y = 0;
+			input.y = 0;
 		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right))
-			v.x = 1;
+			input.x = 1;
 		else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left))
-			v.x = -1;
+			input.x = -1;
 		else
-			v.x = 0;
+			input.x = 0;
 
-		v_scale = vec_scale(v);
-		if (v_scale)
+		if (input.x || input.y)
+			a = input * a_max;		// Accelerate in the input direction
+		else
 		{
-			v_scale = v_max / v_scale;
-			v.x *= v_scale;
-			v.y *= v_scale;
+			a = -v * drag;
+			v_scale = vec_len(v);
+			a_scale = vec_len(a);
+			if (a_scale * dt.asSeconds() > v_scale)
+				a *= (1.0f / a_scale * v_scale * 0.99f / dt.asSeconds());
 		}
-		rect.move(v.x, v.y);
+
+		v += a * dt.asSeconds();	// Change of velocity is time times acceleration
+		v_scale = vec_len(v);
+		if (v_scale > 1)
+			v *= 1.0f / v_scale;
+		if (v_scale < EPSILON)
+			v *= 0.0f;
+
+		std::cout << "v: " << v.x << " " << v.y << "\n";
+		std::cout << "a: " << a.x << " " << a.y << "\n";
+		rect.move(v.x * v_max * dt.asSeconds(), v.y * v_max * dt.asSeconds());
 
 		win.clear();
 		win.draw(rect);
