@@ -7,7 +7,10 @@
 
 #define BOSS_SIZE 50.0f
 #define VISION_RANGE 1000.0f
-#define VISION_ANGLE 60.0f
+#define VISION_ANGLE 120.0f
+
+
+
 
 Boss::Boss()
 	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f)), dirVector(sf::Lines, 2)
@@ -16,6 +19,30 @@ Boss::Boss()
 	circle.setFillColor(sf::Color::Green);
 	
 	setupPath();
+	
+	sf::Vector2f offset = {pos.x + BOSS_SIZE, pos.y + BOSS_SIZE};
+	dirVector[0].position = offset;
+	dirVector[0].color = sf::Color::Red;
+	dirVector[1].position = dirVector[0].position + direction * 50.f;
+	dirVector[1].color = sf::Color::Red;
+}
+
+Boss::Boss(std::vector<sf::Vector2i> pathPoints)
+	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f)), dirVector(sf::Lines, 2)
+{
+	circle.setRadius(BOSS_SIZE);
+	circle.setFillColor(sf::Color::Green);
+	
+	_path.waypoints = pathPoints;
+	if (!_path.waypoints.empty()) {
+		pos = tileToWorldPos(_path.waypoints[0].x, _path.waypoints[0].y);
+		circle.setPosition(pos);
+		if (_path.waypoints.size() > 1) {
+			targetPos = tileToWorldPos(_path.waypoints[1].x, _path.waypoints[1].y);
+			_path.movingToTarget = true;
+			moveToNextWaypoint();
+		}
+	}
 	
 	sf::Vector2f offset = {pos.x + BOSS_SIZE, pos.y + BOSS_SIZE};
 	dirVector[0].position = offset;
@@ -119,7 +146,7 @@ void Boss::update(float dt) {
     circle.setPosition(pos);
 }
 
-void Boss::draw(sf::RenderWindow& win) {
+void Boss::draw(sf::RenderWindow& win) const{
 	win.draw(circle);
 	win.draw(dirVector);
 }

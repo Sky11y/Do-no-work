@@ -1,7 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 
-// Forward declaration
 class Map;
 
 struct Pathing
@@ -15,10 +14,11 @@ class Boss
 {
 public:
 	Boss();
+	Boss(std::vector<sf::Vector2i> pathPoints);
 	~Boss() = default;
 
 	void update(float dt);
-	void draw(sf::RenderWindow& win);
+	void draw(sf::RenderWindow& win) const;
     bool canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const;
 
 private:

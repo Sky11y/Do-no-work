@@ -23,16 +23,19 @@ void Player::setStartPosition(const Map& map) {
     _v = sf::Vector2f(0, 0);
 }
 
+
 void Player::update(sf::Vector2f const &input, float dt, const Map& map)
 {
 	float	v_scale = 0;
 	float	a_scale = 0;
 
-    if (!_sanity.isSane(getPosition().x, getPosition().y)) {
-        setFillColor(sf::Color::Red);
-    } else {
-        setFillColor(sf::Color::Yellow);
-    }
+	if (!_sanity.isSane(static_cast<int>(getPosition().x), static_cast<int>(getPosition().y))) {
+		setFillColor(sf::Color::Red);
+		setHealth(getHealth() - 5.0f * dt);
+		if (getHealth() <= 0) setHealth(0);
+	} else {
+		setFillColor(sf::Color::Yellow);
+	}
 
 	if (input.x || input.y)
 		_a = input * _a_max;		// Accelerate in the input direction
