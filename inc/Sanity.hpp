@@ -10,6 +10,7 @@ class Sanity
         Sanity(int x, int y) : _x(x), _y(y) {
             std::cout << "Sanity Started!" << std::endl;
         }
+        
         bool isSane(int x, int y)
         {
             sf::Time elapsed = _clock.getElapsedTime();
