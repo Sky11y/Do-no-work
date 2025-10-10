@@ -1,10 +1,13 @@
 NAME		= do_no_work
 
+SFML_ROOT	= $(HOME)/Libraries/SFML-2.5.1-install
+
+
 CXX			= g++
 CXXFLAGS	= -Wall -Wextra
 DEPFLAGS	= -MMD -MP
-LDFLAGS		= -lsfml-graphics -lsfml-system -lsfml-window
-INCFLAGS	= -I$(INCDIR)
+LDFLAGS		= -L$(SFML_ROOT)/lib -lsfml-graphics -lsfml-window -lsfml-system
+INCFLAGS	= -I$(INCDIR) -I$(SFML_ROOT)/include
 
 BUILDDIR	= build/
 SRCDIR		= src/
@@ -34,6 +37,10 @@ fclean:		clean
 			rm -f $(NAME)
 
 re:			fclean all
+
+run: $(NAME)
+	export LD_LIBRARY_PATH=$HOME/SFML-2.5.1-install/lib:$LD_LIBRARY_PATH
+	./$(NAME)
 
 debug:		CXXFLAGS += -g -DDEBUG
 debug:		$(NAME)
