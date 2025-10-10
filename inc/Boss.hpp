@@ -1,7 +1,6 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 
-// Forward declaration
 class Map;
 
 struct Pathing
@@ -15,6 +14,7 @@ class Boss
 {
 public:
 	Boss();
+	Boss(std::vector<sf::Vector2i> pathPoints);
 	~Boss() = default;
 
 	void update(float dt);

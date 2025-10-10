@@ -21,10 +21,36 @@ Boss::Boss()
 	float face = atan2(direction.x, direction.y) / (2 * M_PI) * 360;
 	circle.setRotation(-face);
 	
-	visionCone.setPointCount(3);
-	visionCone.setFillColor(sf::Color::Red);
 	setupPath();
 	
+	visionCone.setPointCount(3);
+	visionCone.setFillColor(sf::Color(255, 0, 0, 100));
+}
+
+Boss::Boss(std::vector<sf::Vector2i> pathPoints)
+	: speed(250.0f), direction(sf::Vector2f(1.f, 0.f))
+{
+	if (!texture.loadFromFile("boss.png"))
+		throw(std::runtime_error("Couldn't load boss texture"));
+	circle.setTexture(&texture);
+	circle.setRadius(BOSS_SIZE);
+	circle.setOrigin(BOSS_SIZE, BOSS_SIZE);
+	float face = atan2(direction.x, direction.y) / (2 * M_PI) * 360;
+	circle.setRotation(-face);
+	
+	_path.waypoints = pathPoints;
+	if (!_path.waypoints.empty()) {
+		pos = tileToWorldPos(_path.waypoints[0].x, _path.waypoints[0].y);
+		circle.setPosition(pos);
+		if (_path.waypoints.size() > 1) {
+			targetPos = tileToWorldPos(_path.waypoints[1].x, _path.waypoints[1].y);
+			_path.movingToTarget = true;
+			moveToNextWaypoint();
+		}
+	}
+	
+	visionCone.setPointCount(3);
+	visionCone.setFillColor(sf::Color(255, 0, 0, 100));
 }
 
 void Boss::setupPath() {

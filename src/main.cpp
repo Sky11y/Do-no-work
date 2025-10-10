@@ -8,6 +8,26 @@
 #define DEADZONE	0.2f
 #define PLAYERSIZE 75.0f
 
+std::vector<sf::Vector2i> Level2Path2 =
+{
+    {18, 1},
+    {15, 1},  
+    {15, 3},
+    {15, 1},
+    {12, 1}, 
+    {12, 5},
+    {18, 5},
+};
+
+std::vector<sf::Vector2i> Level3Path1 =
+{
+    {18, 12},
+	{15, 12},  
+	{15, 10},
+	{15, 12},
+	{12, 12}
+};
+
 static float	vec_len(sf::Vector2f const &vec)
 {
 	return (std::sqrt(vec.x * vec.x + vec.y * vec.y));
@@ -66,23 +86,42 @@ sf::Vector2f	get_input()
 	return keyboard;
 }
 
-
-
-
-int main()
+std::vector<Boss> setupBosses(int levelNumber)
 {
-    Map gameMap;
+	std::vector<Boss> bosses;
+	
+	switch(levelNumber) {
+		case 1:
+			bosses.emplace_back(); 
+			break;
+		case 2:
+			bosses.emplace_back();
+			bosses.emplace_back(Level2Path2);
+			break;
+		case 3:
+			bosses.emplace_back();
+			bosses.emplace_back(Level2Path2);
+			bosses.emplace_back(Level3Path1);
+			break;
+		default:
+			bosses.emplace_back();
+			break;
+	}
+	
+	return bosses;
+}
+
+
+int playLevel(const std::string& mapFile, int levelNumber)
+{
+	Map gameMap(mapFile);
 	sf::RenderWindow win(sf::VideoMode(GAME_WIDTH, GAME_HEIGHT), "Do No Work");
 
 	Player	p;
-    p.setFillColor(sf::Color::Yellow);
-    p.setSize({PLAYERSIZE, PLAYERSIZE});
 
     p.setStartPosition(gameMap);
     
-    Sanity sanity(0, 0);
-
-	Boss boss;
+	std::vector<Boss> bosses = setupBosses(levelNumber);
 
 	sf::Vector2f	input{};
 	sf::Clock	clock;
@@ -111,7 +150,6 @@ int main()
 		input = get_input();
 
 		std::cout << "input: " << input.x << " " << input.y << "\n";
-		std::cout << "pos: " << p.getPosition().x << " " << p.getPosition().y << "\n";
 
 		p.update(input, dt.asSeconds(), gameMap);
 
@@ -123,27 +161,192 @@ int main()
 			scoreClock.restart();
 		}
 
-		boss.update(dt.asSeconds());
-		if (boss.canSeePlayer(p.getPosition(), gameMap)) {
+		bool playerSpotted = false;
+		for (auto& boss : bosses) {
+			boss.update(dt.asSeconds());
+			if (boss.canSeePlayer(p.getPosition(), gameMap)) {
+				playerSpotted = true;
+			}
+		}
+
+		if(p.getHealth() <= 0) {
+			std::cout << "Player died!" << std::endl;
+			return 1;
+		}
+		
+		if (playerSpotted) {
 			if(BossClock.getElapsedTime().asSeconds() > 1) {
-				std::cout << "Boss sees the player!" << std::endl;
-				break;
+				p.setHealth(p.getHealth() - 10);
+				BossClock.restart();
+				std::cout << "Boss damaged player! Health: " << p.getHealth() << std::endl;
 			}
         } else {
             BossClock.restart();
         }
-		text.setString("Time: " + std::to_string(static_cast<int>(gameClock.getElapsedTime().asSeconds())) + "s" + " | Score: " + std::to_string(static_cast<int>(scoreClock.getElapsedTime().asSeconds())));
-        
+		
+		text.setString("Time: " + std::to_string(static_cast<int>(gameClock.getElapsedTime().asSeconds())) + "s" + " | Score: " + std::to_string(static_cast<int>(scoreClock.getElapsedTime().asSeconds())) + " | Health: " + std::to_string((int)p.getHealth()));
+        if (gameClock.getElapsedTime().asSeconds() >= 30 * levelNumber - 1) {
+			std::cout << "Player survived the level!" << std::endl;
+			return 0;
+		}
 		win.clear();
         gameMap.drawMap(win);
-		win.draw(p);
-        boss.draw(win);
+		p.draw(win);
+		for (auto& boss : bosses) {
+			boss.draw(win);
+		}
+		
 		win.draw(text);
 		win.display();
 	}
 
 	std::cout << "Game Over! You survived for " << static_cast<int>(gameClock.getElapsedTime().asSeconds()) << " seconds." << std::endl;
 	std::cout << "Final Score: " << static_cast<int>(scoreClock.getElapsedTime().asSeconds()) << std::endl;
-
-	return (0);
+	return 1;
 }
+
+static int makeWindow(const std::string& message) {
+    sf::RenderWindow win(sf::VideoMode(1920, 1080), "Do No Work");
+
+    sf::Text title;
+    sf::Font font;
+
+    if (!setupText(title, font, 0.f, 0.f, 48, sf::Color::White))
+        std::cerr << "Font load failed.\n";
+
+    title.setString(message);
+
+    sf::FloatRect textBounds = title.getLocalBounds();
+    title.setPosition(
+        (1920.f - textBounds.width) / 2.f - textBounds.left,
+        (1080.f - textBounds.height) / 2.f - textBounds.top
+    );
+
+    while (win.isOpen()) {
+        sf::Event event;
+        while (win.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                win.close();
+            if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
+                win.close();
+        }
+
+        win.clear(sf::Color::Black);
+        win.draw(title);
+        win.display();
+    }
+
+    return 0;
+}
+
+
+
+int levelSelection()
+{
+	sf::RenderWindow win(sf::VideoMode(1920, 1080), "Level Selection");
+	
+	sf::Text title;
+	sf::Text level1Text;
+	sf::Text level2Text;
+	sf::Text level3Text;
+	sf::Font font;
+	
+	setupText(title, font, 900.0f, 200.0f, 48, sf::Color::White);
+	title.setString("Select Level");
+	
+	setupText(level1Text, font, 900.0f, 300.0f, 36, sf::Color::Green);
+	level1Text.setString("1 - Level 1");
+
+	setupText(level2Text, font, 900.0f, 350.0f, 36, sf::Color::Green);
+	level2Text.setString("2 - Level 2");
+
+	setupText(level3Text, font, 900.0f, 400.0f, 36, sf::Color::Green);
+	level3Text.setString("3 - Level 3");
+	
+	while (win.isOpen())
+	{
+		sf::Event event;
+		while (win.pollEvent(event))
+		{
+			if (event.type == sf::Event::Closed)
+				win.close();
+			if (event.type == sf::Event::KeyPressed) {
+				if (event.key.code == sf::Keyboard::Escape)
+					win.close();
+				if (event.key.code == sf::Keyboard::Num1) {
+					win.close();
+					return 1;
+				}
+				if (event.key.code == sf::Keyboard::Num2) {
+					win.close();
+					return 2;
+				}
+				if (event.key.code == sf::Keyboard::Num3) {
+					win.close();
+					return 3;
+				}
+			}
+		}
+		
+		win.clear(sf::Color::Black);
+		win.draw(title);
+		win.draw(level1Text);
+		win.draw(level2Text);
+		win.draw(level3Text);
+		win.display();
+	}
+	
+	return 0;
+}
+
+void Level1()
+{
+	if (playLevel("maps/map1.txt", 1) == 1) {
+		makeWindow("You got caught! Game Over.");
+	} else {
+		makeWindow("Congratulations! You have been promoted!");
+	}
+}
+
+void Level2()
+{
+	if (playLevel("maps/map2.txt", 2) == 1) {
+		makeWindow("You got caught! Game Over.");
+	} else {
+		makeWindow("Congratulations! You have been promoted!");
+	}
+}
+
+void Level3()
+{
+	if (playLevel("maps/map3.txt", 3) == 1) {
+		makeWindow("You got caught! Game Over.");
+	} else {
+		makeWindow("Congratulations! You have been promoted!");
+	}
+}
+
+int main()
+{
+
+	bool gameOn = true;
+	makeWindow("You are a worker in a large corporation. \n Your goal is to avoid the bosses and survive to get promoted.");
+	while (gameOn) {
+		std::cout << "Starting game..." << std::endl;
+
+		int selectedLevel = levelSelection();
+
+		if (selectedLevel == 1) {
+			Level1();
+		} else if (selectedLevel == 2) {
+			Level2();
+		} else if (selectedLevel == 3) {
+			Level3();
+		} else {
+			gameOn = false;
+		}
+	}
+
+}
+
+
