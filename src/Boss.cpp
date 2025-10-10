@@ -77,6 +77,8 @@ bool Boss::hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, cons
     const sf::Vector2f delta = to - from;
     const float totalDistance = Math::length(delta);
     
+	if (totalDistance > circle.getRadius() * 10)
+		return false;
     const sf::Vector2f stepDir = Math::normalize(delta);
     const float stepSize = TILE_SIZE * 0.25f;
     const int stepCount = static_cast<int>(totalDistance / stepSize);
