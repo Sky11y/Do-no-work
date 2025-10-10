@@ -13,14 +13,13 @@ struct Pathing
 class Boss
 {
 public:
-	Boss();
-	Boss(std::vector<sf::Vector2i> pathPoints);
+	Boss(sf::Texture* text);
+	Boss(sf::Texture* text, std::vector<sf::Vector2i> pathPoints);
 	~Boss() = default;
 
 	void update(float dt);
 	void draw(sf::RenderWindow& win) const;
-    bool canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const;
-	
+    bool canSeePlayer(const sf::Vector2f& playerPos, const Map& map);
 
 private:
 	void setupPath();
@@ -28,6 +27,7 @@ private:
 	sf::Vector2f tileToWorldPos(int x, int y) const;
 	bool hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, const Map& map) const;
 
+	sf::Texture		texture;
 	sf::CircleShape circle;
 	float			speed;
 	sf::Vector2f	direction;
@@ -37,5 +37,4 @@ private:
 	
     Pathing			_path;
 };
-
 

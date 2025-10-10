@@ -28,6 +28,30 @@ std::vector<sf::Vector2i> Level3Path1 =
 	{12, 12}
 };
 
+std::vector<sf::Vector2i> Level3Path2 =
+{
+	{1, 12},
+	{4, 12},  
+	{4, 10},
+	{4, 12},
+	{7, 12},
+	{7, 12},
+	{1, 12}
+};
+
+std::vector<sf::Vector2i> Level3Path3 =
+{
+	{1,5},
+	{18,5}
+};
+
+std::vector<sf::Vector2i> Level3Path4 =
+{
+	{1, 8},
+	{18, 8}
+};
+
+
 static float	vec_len(sf::Vector2f const &vec)
 {
 	return (std::sqrt(vec.x * vec.x + vec.y * vec.y));
@@ -86,25 +110,28 @@ sf::Vector2f	get_input()
 	return keyboard;
 }
 
-std::vector<Boss> setupBosses(int levelNumber)
+std::vector<Boss> setupBosses(sf::Texture* text, int levelNumber)
 {
 	std::vector<Boss> bosses;
 	
 	switch(levelNumber) {
 		case 1:
-			bosses.emplace_back(); 
+			bosses.emplace_back(text); 
 			break;
 		case 2:
-			bosses.emplace_back();
-			bosses.emplace_back(Level2Path2);
+			bosses.emplace_back(text);
+			bosses.emplace_back(text, Level2Path2);
 			break;
 		case 3:
-			bosses.emplace_back();
-			bosses.emplace_back(Level2Path2);
-			bosses.emplace_back(Level3Path1);
+			bosses.emplace_back(text);
+			bosses.emplace_back(text, Level2Path2);
+			bosses.emplace_back(text, Level3Path1);
+			bosses.emplace_back(text, Level3Path2);
+			bosses.emplace_back(text, Level3Path3);
+			bosses.emplace_back(text, Level3Path4);
 			break;
 		default:
-			bosses.emplace_back();
+			bosses.emplace_back(text);
 			break;
 	}
 	
@@ -120,14 +147,23 @@ int playLevel(const std::string& mapFile, int levelNumber)
 	Player	p;
 
     p.setStartPosition(gameMap);
+	bool coffeeConsumed = false;
     
-	std::vector<Boss> bosses = setupBosses(levelNumber);
-
 	sf::Vector2f	input{};
 	sf::Clock	clock;
 	sf::Clock 	gameClock;
 	sf::Clock 	BossClock;
 	sf::Clock 	scoreClock;
+	sf::Clock 	coffeeClock;
+
+	sf::Texture textureBoss;
+	if (!textureBoss.loadFromFile("textures/boss.png"))
+		throw(std::runtime_error("Couldn't load boss texture"));
+	std::vector<Boss> bosses = setupBosses(&textureBoss, levelNumber);
+
+	sf::Texture textureMap;
+	if (!textureMap.loadFromFile("textures/tiles.png"))
+		throw(std::runtime_error("Couldn't load tiles texture"));
 	
 	sf::Text text;
 	sf::Font font;
@@ -146,7 +182,7 @@ int playLevel(const std::string& mapFile, int levelNumber)
 					win.close();
 			}
 		}
-
+		
 		input = get_input();
 
 		std::cout << "input: " << input.x << " " << input.y << "\n";
@@ -155,11 +191,25 @@ int playLevel(const std::string& mapFile, int levelNumber)
 
 		sf::Vector2f playerCenter = p.getPosition() + sf::Vector2f(PLAYERSIZE / 2.0f, PLAYERSIZE / 2.0f);
 		sf::Vector2f startCenter = gameMap.getStartPosition();
+		sf::Vector2f coffeeCenter = gameMap.getCoffeePosition();
 		float distanceToStart = Math::distance(playerCenter, startCenter);
 		
 		if (distanceToStart < TILE_SIZE / 4.0f) {
 			scoreClock.restart();
 		}
+
+		float distanceToCoffee = Math::distance(playerCenter, coffeeCenter);
+		if (!coffeeConsumed && distanceToCoffee < TILE_SIZE / 4.0f) 
+		{
+			p.setSpeed(800.0f);
+			coffeeConsumed = true;
+			coffeeClock.restart();
+		}
+		if (coffeeConsumed && coffeeClock.getElapsedTime().asSeconds() > 5.0f) 
+		{
+			p.setSpeed(500.0f);
+		}
+
 
 		bool playerSpotted = false;
 		for (auto& boss : bosses) {
@@ -185,12 +235,25 @@ int playLevel(const std::string& mapFile, int levelNumber)
         }
 		
 		text.setString("Time: " + std::to_string(static_cast<int>(gameClock.getElapsedTime().asSeconds())) + "s" + " | Score: " + std::to_string(static_cast<int>(scoreClock.getElapsedTime().asSeconds())) + " | Health: " + std::to_string((int)p.getHealth()));
+		text.setFillColor(playerSpotted ? sf::Color::Red : sf::Color::White);
         if (gameClock.getElapsedTime().asSeconds() >= 30 * levelNumber - 1) {
 			std::cout << "Player survived the level!" << std::endl;
 			return 0;
 		}
 		win.clear();
-        gameMap.drawMap(win);
+        gameMap.drawMap(win, &textureMap);
+		
+		if (!coffeeConsumed) {
+			sf::Sprite Coffee;
+			sf::Texture coffeeTexture;
+			if (!coffeeTexture.loadFromFile("textures/coffee.png"))
+				throw(std::runtime_error("Couldn't load coffee texture"));
+			Coffee.setTexture(coffeeTexture);
+			Coffee.setScale({0.5f, 0.5f});
+			Coffee.setPosition(gameMap.getCoffeePosition() - sf::Vector2f(TILE_SIZE / 2.0f, TILE_SIZE / 2.0f));
+			win.draw(Coffee);
+		}
+		
 		p.draw(win);
 		for (const auto& boss : bosses) {
 			boss.draw(win);
@@ -227,7 +290,7 @@ static int makeWindow(const std::string& message) {
         while (win.pollEvent(event)) {
             if (event.type == sf::Event::Closed)
                 win.close();
-            if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
+            if (event.key.code == sf::Keyboard::Escape || event.key.code == sf::Keyboard::Space)
                 win.close();
         }
 
