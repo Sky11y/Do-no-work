@@ -4,7 +4,6 @@
 #include "Sanity.hpp"
 #include "Boss.hpp"
 #include "Utils.hpp"
-#include "Coffee.hpp"
 
 #define DEADZONE	0.2f
 #define PLAYERSIZE 75.0f
@@ -119,7 +118,6 @@ int playLevel(const std::string& mapFile, int levelNumber)
 	sf::RenderWindow win(sf::VideoMode(GAME_WIDTH, GAME_HEIGHT), "Do No Work");
 
 	Player	p;
-	Coffee coffee(7, 3);
 
     p.setStartPosition(gameMap);
     
@@ -200,7 +198,6 @@ int playLevel(const std::string& mapFile, int levelNumber)
 		
 		win.draw(text);
 		win.display();
-		coffee.draw(win);
 	}
 
 	std::cout << "Game Over! You survived for " << static_cast<int>(gameClock.getElapsedTime().asSeconds()) << " seconds." << std::endl;
