@@ -83,10 +83,10 @@ void Map::drawMap(sf::RenderWindow& window) const
                     tile.setFillColor(sf::Color(150, 75, 0));
                     break;
             }
-            
+
             tile.setOutlineThickness(1.0f);
             tile.setOutlineColor(sf::Color(128, 128, 128));
-            
+
             window.draw(tile);
         }
     }
@@ -94,16 +94,16 @@ void Map::drawMap(sf::RenderWindow& window) const
 
 bool Map::canMoveTo(sf::Vector2f position, sf::Vector2f size) const {
     sf::Vector2f corners[4] = {
-        position,         
-        sf::Vector2f(position.x + size.x, position.y),
-        sf::Vector2f(position.x, position.y + size.y),
-        sf::Vector2f(position.x + size.x, position.y + size.y)
+		sf::Vector2f(position.x - size.x / 2, position.y - size.y / 2),
+		sf::Vector2f(position.x + size.x / 2, position.y - size.y / 2),
+		sf::Vector2f(position.x - size.x / 2, position.y + size.y / 2),
+		sf::Vector2f(position.x + size.x / 2, position.y + size.y / 2)
     };
-    
+
     for (int i = 0; i < 4; i++) {
         sf::Vector2f tilePos = worldToTile(corners[i]);
         if (isWall(static_cast<int>(tilePos.x), static_cast<int>(tilePos.y))) {
-            return false;
+			return false;
         }
     }
     return true;

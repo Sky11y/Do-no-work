@@ -21,13 +21,14 @@ public:
 	void setHealth(float amount) { _health = amount; if (_health < 0) _health = 0;}
 
 private:
-	sf::Texture			_tex;
-	sf::Sprite			_sprite;
-	sf::Vector2f		_v{};
-	sf::Vector2f		_a{};
-	float				_v_max	= 500;
-	float				_a_max	= 20;
-	float				_drag	= 15;
-	float				_health = 100.0f;
-    Sanity          	_sanity{0, 0};
+	sf::Texture		_tex;
+	sf::Sprite		_sprite;
+	sf::CircleShape	_collider;
+	sf::Vector2f	_v{};
+	sf::Vector2f	_a{};
+	float			_v_max	= 500;
+	float			_a_max	= 20;
+	float			_drag	= 15;
+	float			_health = 100.0f;
+	Sanity          _sanity{0, 0};
 };
