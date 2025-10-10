@@ -4,6 +4,7 @@
 #include "Sanity.hpp"
 #include "Boss.hpp"
 #include "Utils.hpp"
+#include <SFML/Audio.hpp>
 
 #define DEADZONE	0.2f
 #define PLAYERSIZE 75.0f
@@ -141,6 +142,10 @@ std::vector<Boss> setupBosses(sf::Texture* text, int levelNumber)
 
 int playLevel(const std::string& mapFile, int levelNumber)
 {
+
+	sf::SoundBuffer bossCryBuff;
+	(void)bossCryBuff.loadFromFile("sounds/prkl.wav");
+	sf::Sound		bossCry(bossCry);
 	Map gameMap(mapFile);
 	sf::RenderWindow win(sf::VideoMode(GAME_WIDTH, GAME_HEIGHT), "Do No Work");
 
@@ -216,6 +221,7 @@ int playLevel(const std::string& mapFile, int levelNumber)
 			boss.update(dt.asSeconds());
 			if (boss.canSeePlayer(p.getPosition(), gameMap)) {
 				playerSpotted = true;
+				bossCry.play();
 			}
 		}
 
@@ -391,7 +397,6 @@ void Level3()
 
 int main()
 {
-
 	bool gameOn = true;
 	makeWindow("You are a worker in a large corporation. \n Your goal is to avoid the bosses and survive to get promoted.");
 	while (gameOn) {
