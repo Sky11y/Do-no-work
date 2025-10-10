@@ -1,12 +1,52 @@
 #include "Map.hpp"
+#include <fstream>
+#include <iostream>
+#include <string>
 
 
-Map::Map(){
-    Map::createMap();
+Map::Map(std::string filename){
+    loadFromFile(filename);
+}
+
+void Map::loadFromFile(std::string filename) {
+    std::ifstream file(filename);
+    if (!file.is_open()) {
+        std::cerr << "Error: Could not open map file " << filename << std::endl;
+        return;
+    }
+    _mapData.clear();
+    std::string line;
+    while (std::getline(file, line)) {
+        std::vector<int> row;
+        for (char ch : line) {
+            switch (ch) {
+                case '0':
+                    row.push_back(static_cast<int>(TileType::EMPTY));
+                    break;
+                case '1':
+                    row.push_back(static_cast<int>(TileType::WALL));
+                    break;
+                case '2':
+                    row.push_back(static_cast<int>(TileType::START));
+                    break;
+                case '3':
+                    row.push_back(static_cast<int>(TileType::COFFEE));
+                    break;
+                default:
+                    row.push_back(static_cast<int>(TileType::EMPTY));
+                    break;
+            }
+        }
+        _mapData.push_back(row);
+    }
+    _height = _mapData.size();
+    _width = _height > 0 ? _mapData[0].size() : 0;
+    file.close();
+    printMap();
 }
 
 void Map::printMap() const {
-    for (const auto& row : mapData) {
+    for (const auto& row : _mapData) {
         for (const auto& tile : row) {
             switch (static_cast<TileType>(tile)) {
                 case TileType::EMPTY:
@@ -24,24 +64,6 @@ void Map::printMap() const {
     }
 }
 
-void Map::createMap() {
-    std::vector<std::vector<int>> layout = {
-        {1, 1, 1, 1, 1, 1, 1, 1, 1},
-        {1, 0, 0, 0, 0, 0, 0, 0, 1},
-        {1, 0, 1, 0, 0, 0, 1, 0, 1},
-        {1, 0, 1, 0, 2, 0, 1, 0, 1},
-        {1, 0, 1, 1, 1, 1, 1, 0, 1},
-        {1, 0, 0, 0, 0, 0, 0, 0, 1},
-        {1, 1, 1, 1, 1, 1, 1, 1, 1}
-    };
-    
-    mapData = layout;
-    _height = layout.size();
-    _width = layout[0].size();
-    Map::printMap();
-}
-
-
 void Map::drawMap(sf::RenderWindow& window) const
 {
     sf::RectangleShape tile(sf::Vector2f(TILE_SIZE, TILE_SIZE));
@@ -50,7 +72,7 @@ void Map::drawMap(sf::RenderWindow& window) const
         for (int x = 0; x < _width; ++x) {
             tile.setPosition(x * TILE_SIZE, y * TILE_SIZE);
 
-            switch (static_cast<TileType>(mapData[y][x])) {
+            switch (static_cast<TileType>(_mapData[y][x])) {
                 case TileType::EMPTY:
                     tile.setFillColor(sf::Color::White);
                     break;
@@ -91,7 +113,7 @@ sf::Vector2f Map::getStartPosition() const {
 
     for (int y = 0; y < _height; ++y) {
         for (int x = 0; x < _width; ++x) {
-            if (mapData[y][x] == static_cast<int>(TileType::START)) {
+            if (_mapData[y][x] == static_cast<int>(TileType::START)) {
                 return sf::Vector2f(
                     x * TILE_SIZE + (TILE_SIZE / 2.0f), 
                     y * TILE_SIZE + (TILE_SIZE / 2.0f)

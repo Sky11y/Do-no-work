@@ -9,19 +9,41 @@
 #define VISION_RANGE 1000.0f
 #define VISION_ANGLE 60.0f
 
+
+
+
 Boss::Boss()
-	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f)), dirVector(sf::Lines, 2)
+	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f))
 {
 	circle.setRadius(BOSS_SIZE);
 	circle.setFillColor(sf::Color::Green);
 	
 	setupPath();
 	
-	sf::Vector2f offset = {pos.x + BOSS_SIZE, pos.y + BOSS_SIZE};
-	dirVector[0].position = offset;
-	dirVector[0].color = sf::Color::Red;
-	dirVector[1].position = dirVector[0].position + direction * 50.f;
-	dirVector[1].color = sf::Color::Red;
+	visionCone.setPointCount(3);
+	visionCone.setFillColor(sf::Color(255, 0, 0, 100));
+
+}
+
+Boss::Boss(std::vector<sf::Vector2i> pathPoints)
+	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f))
+{
+	circle.setRadius(BOSS_SIZE);
+	circle.setFillColor(sf::Color::Green);
+	
+	_path.waypoints = pathPoints;
+	if (!_path.waypoints.empty()) {
+		pos = tileToWorldPos(_path.waypoints[0].x, _path.waypoints[0].y);
+		circle.setPosition(pos);
+		if (_path.waypoints.size() > 1) {
+			targetPos = tileToWorldPos(_path.waypoints[1].x, _path.waypoints[1].y);
+			_path.movingToTarget = true;
+			moveToNextWaypoint();
+		}
+	}
+	
+	visionCone.setPointCount(3);
+	visionCone.setFillColor(sf::Color(255, 0, 0, 100));
 }
 
 void Boss::setupPath() {
@@ -111,15 +133,24 @@ void Boss::update(float dt) {
         moveToNextWaypoint();
 	}
 	
-	sf::Vector2f offset = {pos.x + circle.getRadius(), pos.y + circle.getRadius()};
-	dirVector[0].position = offset;
-	dirVector[0].color = sf::Color::Red;
-	dirVector[1].position = dirVector[0].position + direction * (circle.getRadius() * 10);
-	dirVector[1].color = sf::Color::Red;
-    circle.setPosition(pos);
+	const float radius = circle.getRadius();
+	static const float deg_to_rad = M_PI / 180.f;
+	const float FovHalf = VISION_ANGLE / 2 * deg_to_rad;
+	float facing_angle = std::atan2(direction.y, direction.x);
+	float left_angle = facing_angle + FovHalf;
+	float right_angle = facing_angle - FovHalf;
+	sf::Vector2f center = {pos.x + radius, pos.y + radius};
+	sf::Vector2f left_point = {std::cos(left_angle), std::sin(left_angle)};
+	sf::Vector2f right_point = {std::cos(right_angle), std::sin(right_angle)};
+
+	visionCone.setPoint(0, center);
+	visionCone.setPoint(1, center + left_point * radius * 10.f);
+	visionCone.setPoint(2, center + right_point * radius * 10.f);
+
+	circle.setPosition(pos);
 }
 
-void Boss::draw(sf::RenderWindow& win) {
+void Boss::draw(sf::RenderWindow& win) const{
 	win.draw(circle);
-	win.draw(dirVector);
+	win.draw(visionCone);
 }
