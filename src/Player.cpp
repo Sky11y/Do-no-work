@@ -68,7 +68,7 @@ void Player::update(sf::Vector2f const &input, float dt, const Map& map)
 		setHealth(getHealth() - 10.0f * dt);
 		if (getHealth() <= 0) setHealth(0);
 	} else {
-		_sprite.setColor(sf::Color::Yellow);
+		_sprite.setColor(sf::Color::White);
 	}
 
 	if (input.x || input.y)
