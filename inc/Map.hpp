@@ -22,7 +22,7 @@ public:
     void loadFromFile(std::string filename);
     void printMap() const;
     void createMap();
-    void drawMap(sf::RenderWindow& window) const;
+    void drawMap(sf::RenderWindow& window, sf::Texture* text) const;
     int getWidth() const { return _width; }
     int getHeight() const { return _height; }
     bool isWall(int x, int y) const {

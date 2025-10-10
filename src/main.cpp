@@ -121,10 +121,14 @@ int playLevel(const std::string& mapFile, int levelNumber)
 
     p.setStartPosition(gameMap);
     
-	sf::Texture texture;
-	if (!texture.loadFromFile("boss.png"))
+	sf::Texture textureBoss;
+	if (!textureBoss.loadFromFile("textures/boss.png"))
 		throw(std::runtime_error("Couldn't load boss texture"));
-	std::vector<Boss> bosses = setupBosses(&texture, levelNumber);
+	std::vector<Boss> bosses = setupBosses(&textureBoss, levelNumber);
+
+	sf::Texture textureMap;
+	if (!textureMap.loadFromFile("textures/tiles.png"))
+		throw(std::runtime_error("Couldn't load tiles texture"));
 
 	sf::Vector2f	input{};
 	sf::Clock	clock;
@@ -194,7 +198,7 @@ int playLevel(const std::string& mapFile, int levelNumber)
 			return 0;
 		}
 		win.clear();
-        gameMap.drawMap(win);
+        gameMap.drawMap(win, &textureMap);
 		p.draw(win);
 		for (auto& boss : bosses) {
 			boss.draw(win);

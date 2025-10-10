@@ -64,9 +64,13 @@ void Map::printMap() const {
     }
 }
 
-void Map::drawMap(sf::RenderWindow& window) const
+void Map::drawMap(sf::RenderWindow& window, sf::Texture* text) const
 {
     sf::RectangleShape tile(sf::Vector2f(TILE_SIZE, TILE_SIZE));
+	sf::IntRect wall = {7 * 32, 32, 48, 64};
+	sf::IntRect floor = {0, 32 * 8, 16, 16};
+	sf::IntRect desk = {32, 4 * 32, 48, 32};
+	tile.setTexture(text);
 
     for (int y = 0; y < _height; ++y) {
         for (int x = 0; x < _width; ++x) {
@@ -74,13 +78,16 @@ void Map::drawMap(sf::RenderWindow& window) const
 
             switch (static_cast<TileType>(_mapData[y][x])) {
                 case TileType::EMPTY:
+					tile.setTextureRect(floor);
                     tile.setFillColor(sf::Color::White);
                     break;
                 case TileType::WALL:
-                    tile.setFillColor(sf::Color::Black);
+					tile.setTextureRect(wall);
+                    //tile.setFillColor(sf::Color::Black);
                     break;
                 case TileType::START:
-                    tile.setFillColor(sf::Color(150, 75, 0));
+					tile.setTextureRect(desk);
+                    //tile.setFillColor(sf::Color(150, 75, 0));
                     break;
             }
 
