@@ -112,7 +112,7 @@ std::vector<Boss> setupBosses(int levelNumber)
 }
 
 
-void playLevel(const std::string& mapFile, int levelNumber)
+int playLevel(const std::string& mapFile, int levelNumber)
 {
 	Map gameMap(mapFile);
 	sf::RenderWindow win(sf::VideoMode(GAME_WIDTH, GAME_HEIGHT), "Do No Work");
@@ -168,23 +168,27 @@ void playLevel(const std::string& mapFile, int levelNumber)
 				playerSpotted = true;
 			}
 		}
+
+		if(p.getHealth() <= 0) {
+			std::cout << "Player died!" << std::endl;
+			return 1;
+		}
 		
 		if (playerSpotted) {
 			if(BossClock.getElapsedTime().asSeconds() > 1) {
 				p.setHealth(p.getHealth() - 10);
 				BossClock.restart();
 				std::cout << "Boss damaged player! Health: " << p.getHealth() << std::endl;
-				if(p.getHealth() <= 0) {
-					std::cout << "Player died!" << std::endl;
-					break;
-				}
 			}
         } else {
             BossClock.restart();
         }
 		
 		text.setString("Time: " + std::to_string(static_cast<int>(gameClock.getElapsedTime().asSeconds())) + "s" + " | Score: " + std::to_string(static_cast<int>(scoreClock.getElapsedTime().asSeconds())) + " | Health: " + std::to_string((int)p.getHealth()));
-        
+        if (gameClock.getElapsedTime().asSeconds() >= 30 * levelNumber - 1) {
+			std::cout << "Player survived the level!" << std::endl;
+			return 0;
+		}
 		win.clear();
         gameMap.drawMap(win);
 		p.draw(win);
@@ -198,26 +202,48 @@ void playLevel(const std::string& mapFile, int levelNumber)
 
 	std::cout << "Game Over! You survived for " << static_cast<int>(gameClock.getElapsedTime().asSeconds()) << " seconds." << std::endl;
 	std::cout << "Final Score: " << static_cast<int>(scoreClock.getElapsedTime().asSeconds()) << std::endl;
+	return 1;
 }
 
-void Level1()
-{
-	playLevel("maps/map1.txt", 1);
+static int makeWindow(const std::string& message) {
+    sf::RenderWindow win(sf::VideoMode(1920, 1080), "Do No Work");
+
+    sf::Text title;
+    sf::Font font;
+
+    if (!setupText(title, font, 0.f, 0.f, 48, sf::Color::White))
+        std::cerr << "Font load failed.\n";
+
+    title.setString(message);
+
+    sf::FloatRect textBounds = title.getLocalBounds();
+    title.setPosition(
+        (1920.f - textBounds.width) / 2.f - textBounds.left,
+        (1080.f - textBounds.height) / 2.f - textBounds.top
+    );
+
+    while (win.isOpen()) {
+        sf::Event event;
+        while (win.pollEvent(event)) {
+            if (event.type == sf::Event::Closed)
+                win.close();
+            if (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)
+                win.close();
+        }
+
+        win.clear(sf::Color::Black);
+        win.draw(title);
+        win.display();
+    }
+
+    return 0;
 }
 
-void Level2()
-{
-	playLevel("maps/map2.txt", 2);
-}
 
-void Level3()
-{
-	playLevel("maps/map3.txt", 3);
-}
 
 int levelSelection()
 {
-	sf::RenderWindow win(sf::VideoMode(1080, 1080), "Level Selection");
+	sf::RenderWindow win(sf::VideoMode(1920, 1080), "Level Selection");
 	
 	sf::Text title;
 	sf::Text level1Text;
@@ -225,16 +251,16 @@ int levelSelection()
 	sf::Text level3Text;
 	sf::Font font;
 	
-	setupText(title, font, 300.0f, 200.0f, 48, sf::Color::White);
+	setupText(title, font, 900.0f, 200.0f, 48, sf::Color::White);
 	title.setString("Select Level");
 	
-	setupText(level1Text, font, 350.0f, 300.0f, 36, sf::Color::Green);
+	setupText(level1Text, font, 900.0f, 300.0f, 36, sf::Color::Green);
 	level1Text.setString("1 - Level 1");
-	
-	setupText(level2Text, font, 350.0f, 350.0f, 36, sf::Color::Green);
+
+	setupText(level2Text, font, 900.0f, 350.0f, 36, sf::Color::Green);
 	level2Text.setString("2 - Level 2");
 
-	setupText(level3Text, font, 350.0f, 400.0f, 36, sf::Color::Green);
+	setupText(level3Text, font, 900.0f, 400.0f, 36, sf::Color::Green);
 	level3Text.setString("3 - Level 3");
 	
 	while (win.isOpen())
@@ -273,15 +299,43 @@ int levelSelection()
 	return 0;
 }
 
+void Level1()
+{
+	if (playLevel("maps/map1.txt", 1) == 1) {
+		makeWindow("You got caught! Game Over.");
+	} else {
+		makeWindow("Congratulations! You have been promoted!");
+	}
+}
+
+void Level2()
+{
+	if (playLevel("maps/map2.txt", 2) == 1) {
+		makeWindow("You got caught! Game Over.");
+	} else {
+		makeWindow("Congratulations! You have been promoted!");
+	}
+}
+
+void Level3()
+{
+	if (playLevel("maps/map3.txt", 3) == 1) {
+		makeWindow("You got caught! Game Over.");
+	} else {
+		makeWindow("Congratulations! You have been promoted!");
+	}
+}
+
 int main()
 {
 
 	bool gameOn = true;
-
+	makeWindow("You are a worker in a large corporation. \n Your goal is to avoid the bosses and survive to get promoted.");
 	while (gameOn) {
 		std::cout << "Starting game..." << std::endl;
+
 		int selectedLevel = levelSelection();
-		
+
 		if (selectedLevel == 1) {
 			Level1();
 		} else if (selectedLevel == 2) {
@@ -294,3 +348,5 @@ int main()
 	}
 
 }
+
+
