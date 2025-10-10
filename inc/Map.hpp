@@ -22,7 +22,7 @@ public:
     void loadFromFile(std::string filename);
     void printMap() const;
     void createMap();
-    void drawMap(sf::RenderWindow& window) const;
+    void drawMap(sf::RenderWindow& window, sf::Texture* text) const;
     int getWidth() const { return _width; }
     int getHeight() const { return _height; }
     bool isWall(int x, int y) const {
@@ -34,6 +34,7 @@ public:
     
     bool canMoveTo(sf::Vector2f position, sf::Vector2f size) const;
     sf::Vector2f getStartPosition() const;
+    sf::Vector2f getCoffeePosition() const;
     sf::Vector2f worldToTile(sf::Vector2f worldPos) const;
     sf::Vector2f tileToWorld(sf::Vector2f tilePos) const;
 

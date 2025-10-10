@@ -3,15 +3,20 @@
 #include <cmath>
 #include <stdexcept>
 
-#define EPSILON		0.0001f
-#define PLAYERSIZE 75.0f
+constexpr float	EPSILON		= 0.0001f;
+constexpr float	PLAYERSIZE	= 0.25f;
 
 Player::Player()
 {
 	if (!_tex.loadFromFile("textures/player.png"))
 		throw(std::runtime_error("Couldn't load player texture"));
 	_sprite.setTexture(_tex);
-	_sprite.setScale({0.2, 0.2});
+	_sprite.setScale({PLAYERSIZE, PLAYERSIZE});
+
+	auto bounds	= _sprite.getLocalBounds();
+	_sprite.setOrigin(bounds.width / 2, bounds.height / 2);
+	_collider.setRadius(PLAYERSIZE * bounds.width / 2);
+	_collider.setFillColor(sf::Color::Red);
 }
 
 Player::Player(float x, float y)
@@ -47,7 +52,10 @@ sf::Vector2f const &Player::getPosition()
 void Player::setPosition(sf::Vector2f const &pos)
 {
 	_sprite.setPosition(pos);
-	_sprite.setOrigin(_sprite.getLocalBounds().width / 2, _sprite.getLocalBounds().height / 2);
+	auto bounds = _sprite.getLocalBounds();
+	sf::Vector2f offset {bounds.width / 2, bounds.height / 2};
+	offset *= PLAYERSIZE;
+	_collider.setPosition(pos - offset);
 }
 
 void Player::update(sf::Vector2f const &input, float dt, const Map& map)
@@ -60,7 +68,7 @@ void Player::update(sf::Vector2f const &input, float dt, const Map& map)
 		setHealth(getHealth() - 10.0f * dt);
 		if (getHealth() <= 0) setHealth(0);
 	} else {
-		_sprite.setColor(sf::Color::Yellow);
+		_sprite.setColor(sf::Color::White);
 	}
 
 	if (input.x || input.y)
@@ -91,29 +99,33 @@ void Player::update(sf::Vector2f const &input, float dt, const Map& map)
 	sf::Vector2f movement = sf::Vector2f(_v.x * _v_max * dt, _v.y * _v_max * dt);
 	sf::Vector2f newPosition = getPosition() + movement;
 	
-	auto rect = _sprite.getGlobalBounds();
-
-	if (map.canMoveTo(newPosition - sf::Vector2f(rect.width / 2.0f, rect.height / 2.0f), {rect.width, rect.height})) {
+	auto bounds = _collider.getGlobalBounds();
+	if (map.canMoveTo(newPosition, {bounds.width, bounds.height})) {
 		setPosition(newPosition);
 	} else {
 		_v = sf::Vector2f(0, 0);
 	}
 }
 
+// #define DEBUG
+
 void Player::draw(sf::RenderWindow &win) const
 {
-	sf::CircleShape c;
-
-	c.setRadius(10);
+	#ifdef DEBUG
+	sf::CircleShape	c;
+	float			rad = 5;
+	c.setRadius(rad);
 	c.setFillColor(sf::Color::Red);
+	win.draw(_collider);
 	auto g = _sprite.getGlobalBounds();
-	c.setPosition(g.left, g.top);
+	c.setPosition(g.left - rad, g.top - rad);
 	win.draw(c);
-	c.setPosition(g.left, g.top + g.height);
+	c.setPosition(g.left - rad, g.top - rad + g.height);
 	win.draw(c);
-	c.setPosition(g.left + g.width, g.top);
+	c.setPosition(g.left - rad + g.width, g.top - rad);
 	win.draw(c);
-	c.setPosition(g.left + g.width, g.top + g.height);
+	c.setPosition(g.left - rad + g.width, g.top - rad + g.height);
 	win.draw(c);
+	#endif
 	win.draw(_sprite);
 }
