@@ -19,7 +19,7 @@ public:
 
 	void update(float dt);
 	void draw(sf::RenderWindow& win);
-    bool canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const;
+    bool canSeePlayer(const sf::Vector2f& playerPos, const Map& map);
 
 private:
 	void setupPath();
@@ -27,7 +27,7 @@ private:
 	sf::Vector2f tileToWorldPos(int x, int y) const;
 	bool hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, const Map& map) const;
 
-	sf::Texture	texture;
+	sf::Texture		texture;
 	sf::CircleShape circle;
 	float			speed;
 	sf::Vector2f	direction;
