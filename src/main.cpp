@@ -19,6 +19,15 @@ std::vector<sf::Vector2i> Level2Path2 =
     {18, 5},
 };
 
+std::vector<sf::Vector2i> Level3Path1 =
+{
+    {18, 12},
+	{15, 12},  
+	{15, 10},
+	{15, 12},
+	{12, 12}
+};
+
 static float	vec_len(sf::Vector2f const &vec)
 {
 	return (std::sqrt(vec.x * vec.x + vec.y * vec.y));
@@ -89,6 +98,11 @@ std::vector<Boss> setupBosses(int levelNumber)
 			bosses.emplace_back();
 			bosses.emplace_back(Level2Path2);
 			break;
+		case 3:
+			bosses.emplace_back();
+			bosses.emplace_back(Level2Path2);
+			bosses.emplace_back(Level3Path1);
+			break;
 		default:
 			bosses.emplace_back();
 			break;
@@ -104,13 +118,9 @@ void playLevel(const std::string& mapFile, int levelNumber)
 	sf::RenderWindow win(sf::VideoMode(GAME_WIDTH, GAME_HEIGHT), "Do No Work");
 
 	Player	p;
-    p.setFillColor(sf::Color::Yellow);
-    p.setSize({PLAYERSIZE, PLAYERSIZE});
 
     p.setStartPosition(gameMap);
     
-    Sanity sanity(0, 0);
-
 	std::vector<Boss> bosses = setupBosses(levelNumber);
 
 	sf::Vector2f	input{};
@@ -177,7 +187,7 @@ void playLevel(const std::string& mapFile, int levelNumber)
         
 		win.clear();
         gameMap.drawMap(win);
-		win.draw(p);
+		p.draw(win);
 		for (const auto& boss : bosses) {
 			boss.draw(win);
 		}
@@ -200,13 +210,19 @@ void Level2()
 	playLevel("maps/map2.txt", 2);
 }
 
+void Level3()
+{
+	playLevel("maps/map3.txt", 3);
+}
+
 int levelSelection()
 {
-	sf::RenderWindow win(sf::VideoMode(800, 600), "Level Selection");
+	sf::RenderWindow win(sf::VideoMode(1080, 1080), "Level Selection");
 	
 	sf::Text title;
 	sf::Text level1Text;
 	sf::Text level2Text;
+	sf::Text level3Text;
 	sf::Font font;
 	
 	setupText(title, font, 300.0f, 200.0f, 48, sf::Color::White);
@@ -217,6 +233,9 @@ int levelSelection()
 	
 	setupText(level2Text, font, 350.0f, 350.0f, 36, sf::Color::Green);
 	level2Text.setString("2 - Level 2");
+
+	setupText(level3Text, font, 350.0f, 400.0f, 36, sf::Color::Green);
+	level3Text.setString("3 - Level 3");
 	
 	while (win.isOpen())
 	{
@@ -236,6 +255,10 @@ int levelSelection()
 					win.close();
 					return 2;
 				}
+				if (event.key.code == sf::Keyboard::Num3) {
+					win.close();
+					return 3;
+				}
 			}
 		}
 		
@@ -243,6 +266,7 @@ int levelSelection()
 		win.draw(title);
 		win.draw(level1Text);
 		win.draw(level2Text);
+		win.draw(level3Text);
 		win.display();
 	}
 	
@@ -262,6 +286,8 @@ int main()
 			Level1();
 		} else if (selectedLevel == 2) {
 			Level2();
+		} else if (selectedLevel == 3) {
+			Level3();
 		} else {
 			gameOn = false;
 		}

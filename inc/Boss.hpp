@@ -20,6 +20,7 @@ public:
 	void update(float dt);
 	void draw(sf::RenderWindow& win) const;
     bool canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const;
+	
 
 private:
 	void setupPath();
@@ -30,7 +31,7 @@ private:
 	sf::CircleShape circle;
 	float			speed;
 	sf::Vector2f	direction;
-	sf::VertexArray	dirVector;
+	sf::ConvexShape	visionCone;
 	sf::Vector2f	pos;
 	sf::Vector2f	targetPos;
 	

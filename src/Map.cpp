@@ -29,6 +29,9 @@ void Map::loadFromFile(std::string filename) {
                 case '2':
                     row.push_back(static_cast<int>(TileType::START));
                     break;
+                case '3':
+                    row.push_back(static_cast<int>(TileType::COFFEE));
+                    break;
                 default:
                     row.push_back(static_cast<int>(TileType::EMPTY));
                     break;
