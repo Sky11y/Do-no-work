@@ -10,12 +10,10 @@
 #define VISION_RANGE 1000.0f
 #define VISION_ANGLE 60.0f
 
-Boss::Boss()
+Boss::Boss(sf::Texture* text)
 	: speed(250.0f), direction(sf::Vector2f(1.f, 0.f))
 {
-	if (!texture.loadFromFile("boss.png"))
-		throw(std::runtime_error("Couldn't load boss texture"));
-	circle.setTexture(&texture);
+	circle.setTexture(text);
 	circle.setRadius(BOSS_SIZE);
 	circle.setOrigin(BOSS_SIZE, BOSS_SIZE);
 	float face = atan2(direction.x, direction.y) / (2 * M_PI) * 360;
@@ -27,12 +25,10 @@ Boss::Boss()
 	visionCone.setFillColor(sf::Color(255, 0, 0, 100));
 }
 
-Boss::Boss(std::vector<sf::Vector2i> pathPoints)
+Boss::Boss(sf::Texture* text, std::vector<sf::Vector2i> pathPoints)
 	: speed(250.0f), direction(sf::Vector2f(1.f, 0.f))
 {
-	if (!texture.loadFromFile("boss.png"))
-		throw(std::runtime_error("Couldn't load boss texture"));
-	circle.setTexture(&texture);
+	circle.setTexture(text);
 	circle.setRadius(BOSS_SIZE);
 	circle.setOrigin(BOSS_SIZE, BOSS_SIZE);
 	float face = atan2(direction.x, direction.y) / (2 * M_PI) * 360;

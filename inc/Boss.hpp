@@ -13,8 +13,8 @@ struct Pathing
 class Boss
 {
 public:
-	Boss();
-	Boss(std::vector<sf::Vector2i> pathPoints);
+	Boss(sf::Texture* text);
+	Boss(sf::Texture* text, std::vector<sf::Vector2i> pathPoints);
 	~Boss() = default;
 
 	void update(float dt);

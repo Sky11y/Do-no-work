@@ -86,25 +86,25 @@ sf::Vector2f	get_input()
 	return keyboard;
 }
 
-std::vector<Boss> setupBosses(int levelNumber)
+std::vector<Boss> setupBosses(sf::Texture* text, int levelNumber)
 {
 	std::vector<Boss> bosses;
 	
 	switch(levelNumber) {
 		case 1:
-			bosses.emplace_back(); 
+			bosses.emplace_back(text); 
 			break;
 		case 2:
-			bosses.emplace_back();
-			bosses.emplace_back(Level2Path2);
+			bosses.emplace_back(text);
+			bosses.emplace_back(text, Level2Path2);
 			break;
 		case 3:
-			bosses.emplace_back();
-			bosses.emplace_back(Level2Path2);
-			bosses.emplace_back(Level3Path1);
+			bosses.emplace_back(text);
+			bosses.emplace_back(text, Level2Path2);
+			bosses.emplace_back(text, Level3Path1);
 			break;
 		default:
-			bosses.emplace_back();
+			bosses.emplace_back(text);
 			break;
 	}
 	
@@ -121,7 +121,10 @@ int playLevel(const std::string& mapFile, int levelNumber)
 
     p.setStartPosition(gameMap);
     
-	std::vector<Boss> bosses = setupBosses(levelNumber);
+	sf::Texture texture;
+	if (!texture.loadFromFile("boss.png"))
+		throw(std::runtime_error("Couldn't load boss texture"));
+	std::vector<Boss> bosses = setupBosses(&texture, levelNumber);
 
 	sf::Vector2f	input{};
 	sf::Clock	clock;
@@ -133,6 +136,7 @@ int playLevel(const std::string& mapFile, int levelNumber)
 	sf::Font font;
 	setupText(text, font);
 
+	
 	while (win.isOpen())
 	{
 		sf::Time dt = clock.restart();
