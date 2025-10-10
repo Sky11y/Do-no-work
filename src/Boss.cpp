@@ -4,32 +4,35 @@
 #include "Utils.hpp"
 #include <iostream>
 #include <cmath>
+#include <stdexcept>
 
 #define BOSS_SIZE 50.0f
 #define VISION_RANGE 1000.0f
 #define VISION_ANGLE 60.0f
 
-
-
-
-Boss::Boss()
-	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f))
+Boss::Boss(sf::Texture* text)
+	: speed(250.0f), direction(sf::Vector2f(1.f, 0.f))
 {
+	circle.setTexture(text);
 	circle.setRadius(BOSS_SIZE);
-	circle.setFillColor(sf::Color::Green);
+	circle.setOrigin(BOSS_SIZE, BOSS_SIZE);
+	float face = atan2(direction.x, direction.y) / (2 * M_PI) * 360;
+	circle.setRotation(-face);
 	
 	setupPath();
 	
 	visionCone.setPointCount(3);
 	visionCone.setFillColor(sf::Color(255, 0, 0, 100));
-
 }
 
-Boss::Boss(std::vector<sf::Vector2i> pathPoints)
-	: speed(250.0f), direction(sf::Vector2f(0.f, 0.f))
+Boss::Boss(sf::Texture* text, std::vector<sf::Vector2i> pathPoints)
+	: speed(250.0f), direction(sf::Vector2f(1.f, 0.f))
 {
+	circle.setTexture(text);
 	circle.setRadius(BOSS_SIZE);
-	circle.setFillColor(sf::Color::Green);
+	circle.setOrigin(BOSS_SIZE, BOSS_SIZE);
+	float face = atan2(direction.x, direction.y) / (2 * M_PI) * 360;
+	circle.setRotation(-face);
 	
 	_path.waypoints = pathPoints;
 	if (!_path.waypoints.empty()) {
@@ -59,7 +62,7 @@ void Boss::setupPath() {
 
 	if (!_path.waypoints.empty()) {
 		pos = tileToWorldPos(_path.waypoints[0].x, _path.waypoints[0].y);
-		circle.setPosition(pos);
+		circle.setPosition(pos + sf::Vector2f(circle.getOrigin()));
 		if (_path.waypoints.size() > 1) {
 			targetPos = tileToWorldPos(_path.waypoints[1].x, _path.waypoints[1].y);
 			_path.movingToTarget = true;
@@ -69,24 +72,35 @@ void Boss::setupPath() {
 }
 
 
-bool Boss::canSeePlayer(const sf::Vector2f& playerPos, const Map& map) const {
+bool Boss::canSeePlayer(const sf::Vector2f& playerPos, const Map& map)
+{
     const sf::Vector2f bossCenter = pos + sf::Vector2f(circle.getRadius(), circle.getRadius());
     const sf::Vector2f toPlayer = playerPos - bossCenter;
     const sf::Vector2f directionToPlayer = Math::normalize(toPlayer);
 
     const float dot = Math::dot(direction, directionToPlayer);
-    const float cosFovHalf = std::cos(VISION_ANGLE * 3.14159f / 180.f);
+    const float cosFovHalf = std::cos(VISION_ANGLE * M_PI / 180.f);
 
-    if (dot < cosFovHalf)
+    if (dot < cosFovHalf) {
+		circle.setFillColor(sf::Color::White);
         return false;
+	}
 
-    return hasLineOfSight(bossCenter, playerPos, map);
+    bool ret = hasLineOfSight(bossCenter, playerPos, map);
+	if (ret)
+		circle.setFillColor(sf::Color::Red);
+	else
+		circle.setFillColor(sf::Color::White);
+	return ret;
 }
 
-bool Boss::hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, const Map& map) const {
+bool Boss::hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, const Map& map) const
+{
     const sf::Vector2f delta = to - from;
     const float totalDistance = Math::length(delta);
     
+	if (totalDistance > circle.getRadius() * 10)
+		return false;
     const sf::Vector2f stepDir = Math::normalize(delta);
     const float stepSize = TILE_SIZE * 0.25f;
     const int stepCount = static_cast<int>(totalDistance / stepSize);
@@ -103,7 +117,8 @@ bool Boss::hasLineOfSight(const sf::Vector2f& from, const sf::Vector2f& to, cons
 }
 
 
-sf::Vector2f Boss::tileToWorldPos(int x, int y) const {
+sf::Vector2f Boss::tileToWorldPos(int x, int y) const
+{
 	return sf::Vector2f(
 		x * TILE_SIZE + (TILE_SIZE / 2.0f) - circle.getRadius(),
 		y * TILE_SIZE + (TILE_SIZE / 2.0f) - circle.getRadius()
@@ -121,7 +136,8 @@ void Boss::moveToNextWaypoint() {
 	}
 }
 
-void Boss::update(float dt) {
+void Boss::update(float dt)
+{
 	sf::Vector2f movement = direction * speed * dt;
 	pos += movement;
 	
@@ -137,6 +153,8 @@ void Boss::update(float dt) {
 	static const float deg_to_rad = M_PI / 180.f;
 	const float FovHalf = VISION_ANGLE / 2 * deg_to_rad;
 	float facing_angle = std::atan2(direction.y, direction.x);
+	float face = atan2(direction.x, direction.y) / (2 * M_PI) * 360;
+	circle.setRotation(-face);
 	float left_angle = facing_angle + FovHalf;
 	float right_angle = facing_angle - FovHalf;
 	sf::Vector2f center = {pos.x + radius, pos.y + radius};
@@ -146,11 +164,11 @@ void Boss::update(float dt) {
 	visionCone.setPoint(0, center);
 	visionCone.setPoint(1, center + left_point * radius * 10.f);
 	visionCone.setPoint(2, center + right_point * radius * 10.f);
-
-	circle.setPosition(pos);
+    
+	circle.setPosition(pos + sf::Vector2f(BOSS_SIZE, BOSS_SIZE));
 }
 
-void Boss::draw(sf::RenderWindow& win) const{
-	win.draw(circle);
+void Boss::draw(sf::RenderWindow& win) const {
 	win.draw(visionCone);
+	win.draw(circle);
 }

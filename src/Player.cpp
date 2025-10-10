@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 constexpr float	EPSILON		= 0.0001f;
-constexpr float	PLAYERSIZE	= 0.3f;
+constexpr float	PLAYERSIZE	= 0.25f;
 
 Player::Player()
 {
