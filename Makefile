@@ -39,8 +39,7 @@ fclean:		clean
 re:			fclean all
 
 run: $(NAME)
-	export LD_LIBRARY_PATH=$HOME/Libraries/SFML-2.5.1-install/lib:$LD_LIBRARY_PATH
-	./$(NAME)
+	export LD_LIBRARY_PATH="${HOME}/Libraries/SFML-2.5.1-install/lib" && ./$(NAME)
 
 debug:		CXXFLAGS += -g -DDEBUG
 debug:		$(NAME)
